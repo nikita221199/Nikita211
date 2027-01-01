@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Алина, с Новым Годом! ❤️</title>
+<link rel="preconnect" href="https://googleapis.com">
+<link rel="preconnect" href="https://gstatic.com" crossorigin>
+<link href="https://googleapis.com" rel="stylesheet">
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #020308;
+    font-family: 'Montserrat', sans-serif;
+    user-select: none;
+  }
+  canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* Стартовый экран */
+  #splash {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: radial-gradient(circle at 50% 45%, #121528 0%, #03040a 85%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+    transition: opacity 1.1s ease, visibility 1.1s;
+  }
+  #splash.hide {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .splash-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(44px, 11vw, 76px);
+    font-weight: 700;
+    background: linear-gradient(135deg, #fffdf7 0%, #ffe09e 50%, #f59e0b 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 28px rgba(245, 158, 11, 0.4));
+    margin-bottom: 10px;
+  }
+  .splash-sub {
+    color: rgba(255, 255, 255, 0.65);
+    font-size: 13px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 34px;
+  }
+  .open-btn {
+    padding: 16px 44px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: #090b12;
+    background: linear-gradient(135deg, #fff3c4 0%, #fbbf24 50%, #d97706 100%);
+    border: none;
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: 0 10px 35px rgba(251, 191, 36, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.9);
+    transition: transform 0.2s ease;
+  }
+  .open-btn:active {
+    transform: scale(0.95);
+  }
+
+  /* Нижняя стеклянная подпись с именем Алина */
+  .caption-card {
+    position: fixed;
+    bottom: clamp(18px, 4vh, 36px);
+    left: 50%;
+    transform: translateX(-50%) translateY(24px);
+    z-index: 20;
+    width: min(92vw, 460px);
+    padding: 18px 24px;
+    border-radius: 22px;
+    background: rgba(8, 11, 22, 0.52);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 224, 150, 0.22);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+    text-align: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 1.3s ease 0.5s, transform 1.3s cubic-bezier(0.16, 1, 0.3, 1) 0.5s;
+  }
+  .caption-card.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+  .caption-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(28px, 7.2vw, 38px);
+    font-weight: 700;
+    line-height: 1.1;
+    background: linear-gradient(135deg, #ffffff 15%, #ffe29f 60%, #f59e0b 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 6px;
+  }
+  .caption-sub {
+    font-size: clamp(13px, 3.4vw, 15px);
+    color: rgba(240, 244, 255, 0.88);
+    font-weight: 400;
+  }
+
+  /* Кнопки управления */
+  .hud {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 30;
+    display: flex;
+    gap: 10px;
+  }
+  .hud-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(10, 14, 26, 0.5);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: #ffe4a3;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<div id="splash">
+  <div class="splash-name">Для Алины ✨</div>
+  <div class="splash-sub">Новогоднее признание</div>
+  <button class="open-btn" id="openBtn">Открыть</button>
+</div>
+
+<div class="hud">
+  <button class="hud-btn" id="fwBtn" title="Салют">🎆</button>
+  <button class="hud-btn" id="sndBtn" title="Музыка">🔊</button>
+</div>
+
+<div class="caption-card" id="captionCard">
+  <div class="caption-title">Алина, люблю тебя! ❤️</div>
+  <div class="caption-sub">С Новым Годом, моё счастье! Пусть этот год будет полон нашей любви и волшебства.</div>
+</div>
+
+<audio id="bgMusic" src="song.mp3.mp3" loop preload="auto"></audio>
+<canvas id="scene"></canvas>
+
+<script>
+const canvas = document.getElementById('scene');
+const ctx = canvas.getContext('2d');
+const splash = document.getElementById('splash');
+const openBtn = document.getElementById('openBtn');
+const captionCard = document.getElementById('captionCard');
+const bgMusic = document.getElementById('bgMusic');
+const sndBtn = document.getElementById('sndBtn');
+const fwBtn = document.getElementById('fwBtn');
+
+let W = 0, H = 0, DPR = 1;
+function resize() {
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = window.innerWidth;
+  H = window.innerHeight;
+  canvas.width = W * DPR;
+  canvas.height = H * DPR;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+window.addEventListener('resize', resize);
+resize();
+
+// Параллакс
+let camX = 0, camY = 0, targetX = 0, targetY = 0;
+window.addEventListener('pointermove', (e) => {
+  targetX = (e.clientX / W - 0.5) * 2;
+  targetY = (e.clientY / H - 0.5) * 2;
+});
+window.addEventListener('pointerdown', (e) => {
+  if (!splash.classList.contains('hide')) return;
+  spawnFirework(e.clientX, Math.min(e.clientY, H * 0.6), true);
+});
+
+openBtn.addEventListener('click', () => {
+  splash.classList.add('hide');
+  captionCard.classList.add('show');
+  bgMusic.play().catch(() => {});
+  for (let i = 0; i < 5; i++) {
+    setTimeout(() => {
+      spawnFirework(W * (0.18 + Math.random() * 0.64), H * (0.14 + Math.random() * 0.25), true);
+    }, i * 260);
+  }
+});
+
+sndBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  if (bgMusic.paused) {
+    bgMusic.play();
+    sndBtn.textContent = '🔊';
+  } else {
+    bgMusic.pause();
+    sndBtn.textContent = '🔇';
+  }
+});
+
+fwBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  for (let i = 0; i < 3; i++) {
+    setTimeout(() => {
+      spawnFirework(W * (0.18 + Math.random() * 0.64), H * (0.12 + Math.random() * 0.25), true);
+    }, i * 180);
+  }
+});
+
+// 1. Звёзды и снег
+const stars = Array.from({ length: 130 }, () => ({
+  x: Math.random(),
+  y: Math.random() * 0.78,
+  r: Math.random() * 1.3 + 0.25,
+  phase: Math.random() * Math.PI * 2,
+  speed: 1.2 + Math.random() * 2
+}));
+
+const snow = Array.from({ length: 65 }, () => ({
+  x: Math.random() * W,
+  y: Math.random() * H,
+  r: 0.8 + Math.random() * 2.2,
+  vy: 0.35 + Math.random() * 0.85,
+  drift: Math.random() * Math.PI * 2,
+  alpha: 0.15 + Math.random() * 0.45
+}));
+
+// 2. Салют сзади ёлки
+const rockets = [];
+const sparks = [];
+const fwPalettes = [
+  ['#fff3b0', '#ffca3a', '#ff924c'],
+  ['#ffffff', '#72efdd', '#4361ee'],
+  ['#ffccd5', '#ff758f', '#ffb703'],
+  ['#e0aaff', '#c77dff', '#7b2cbf']
+];
+
+function spawnFirework(tx, ty, instant = false) {
+  const pal = fwPalettes[Math.floor(Math.random() * fwPalettes.length)];
+  if (instant) {
+    explode(tx, ty, pal);
+  } else {
+    rockets.push({
+      x: tx + (Math.random() - 0.5) * 100,
+      y: H * 0.8,
+      tx,
+      ty,
+      vy: -(7.8 + Math.random() * 2.5),
+      pal,
+      trail: []
+    });
+  }
+}
+
+function explode(x, y, pal) {
+  const count = 85;
+  for (let i = 0; i < count; i++) {
+    const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.08;
+    const speed = 1.4 + Math.random() * 3.8;
+    sparks.push({
+      x,
+      y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      color: pal[Math.floor(Math.random() * pal.length)],
+      alpha: 1,
+      decay: 0.011 + Math.random() * 0.009,
+      size: 1.3 + Math.random() * 1.5,
+      history: []
+    });
+  }
+}
+
+// 3. Ёлка из фразы «Люблю тебя» на разных языках (как на скриншоте)
+const lovePhrases = [
+  'я тебя люблю',
+  'i love you',
+  'ich liebe dich',
+  'je t’aime',
+  'ti amo',
+  'seni seviyorum',
+  'kocham cię',
+  'eu te amo',
+  'тебя кохаю',
+  'te amo',
+  'Алина ❤️'
+];
+
+// Цветовая палитра слов как на фото: тёплое золото, белый, изумруд, бирюза, розово-коралловый
+const wordColors = [
+  '#fef08a', // тёплый лимонно-золотой
+  '#ffffff', // яркий белый
+  '#fde047', // золото
+  '#6ee7b7', // мятно-изумрудный
+  '#5eead4', // бирюзовый
+  '#fda4af', // нежно-розовый
+  '#fbbf24'  // янтарный
+];
+
+// Создаём ярусы слов по 3D-конусу ёлки
+const treeRows = 38;
+const wordItems = [];
+let phraseIdx = 0;
+
+for (let row = 1; row <= treeRows; row++) {
+  const hNorm = row / treeRows; // 0 - верх, 1 - низ
+  // Ярусность веток ёлки (небольшие ступеньки)
+  const tierFactor = 1 + 0.12 * Math.sin(hNorm * Math.PI * 9);
+  const radius = hNorm * tierFactor;
+  // Количество слов в кольце пропорционально ширине яруса
+  const countInRing = Math.max(3, Math.round(hNorm * 22));
+
+  for (let k = 0; k < countInRing; k++) {
+    const angle = (k / countInRing) * Math.PI * 2 + row * 0.45;
+    const text = lovePhrases[phraseIdx % lovePhrases.length];
+    const color = wordColors[(phraseIdx * 3 + row) % wordColors.length];
+    phraseIdx++;
+
+    wordItems.push({
+      hNorm,
+      radius,
+      angle,
+      text,
+      color,
+      phase: Math.random() * Math.PI * 2
+    });
+  }
+}
+
+// Золотая спиральная лента, обвивающая ёлку снизу до звезды
+const spiralPoints = 220;
+
+function drawTextTree(t, cx, baseY, treeH, maxR) {
+  // Тёплое отражение на снегу/полу под ёлкой
+  const floorGlow = ctx.createRadialGradient(cx, baseY + 14, 4, cx, baseY + 14, maxR * 1.45);
+  floorGlow.addColorStop(0, 'rgba(253, 224, 71, 0.25)');
+  floorGlow.addColorStop(0.5, 'rgba(110, 231, 183, 0.08)');
+  floorGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = floorGlow;
+  ctx.beginPath();
+  ctx.ellipse(cx, baseY + 14, maxR * 1.45, maxR * 0.25, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  const rot = t * 0.42;
+  const projected = [];
+
+  for (let i = 0; i < wordItems.length; i++) {
+    const item = wordItems[i];
+    const y = baseY - treeH + item.hNorm * treeH;
+    const r = item.radius * maxR;
+    const theta = item.angle + rot;
+
+    const x3d = Math.cos(theta) * r;
+    const z3d = Math.sin(theta) * r;
+    const fov = 550;
+    const scale = fov / (fov + z3d);
+
+    projected.push({
+      x: cx + x3d * scale,
+      y: y + z3d * 0.14,
+      z: z3d,
+      scale,
+      item
+    });
+  }
+
+  // Сортируем от дальних к ближним для настоящего 3D-объёма
+  projected.sort((a, b) => b.z - a.z);
+
+  const baseFont = Math.max(8, Math.round(Math.min(W, H) * 0.0155));
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  for (let i = 0; i < projected.length; i++) {
+    const p = projected[i];
+    const isFront = p.z < 0;
+    const alpha = isFront ? (0.82 + 0.18 * Math.sin(t * 3 + p.item.phase)) : 0.22;
+    const fSize = Math.max(7, Math.round(baseFont * p.scale));
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.font = `600 ${fSize}px 'Montserrat', sans-serif`;
+    ctx.fillStyle = p.item.color;
+    if (isFront) {
+      ctx.shadowColor = p.item.color;
+      ctx.shadowBlur = 6;
+    }
+    ctx.fillText(p.item.text, p.x, p.y);
+    ctx.restore();
+  }
+
+  // Золотая светящаяся спираль поверх и вокруг ёлки (как light.spiralTo на видео)
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  const turns = 5.5;
+  for (let pass = 0; pass < 2; pass++) {
+    // pass 0: задняя дуга спирали (тусклее), pass 1: передняя дуга спирали (ярче)
+    for (let i = 1; i < spiralPoints; i++) {
+      const p1 = (i - 1) / spiralPoints;
+      const p2 = i / spiralPoints;
+
+      const a1 = p1 * Math.PI * 2 * turns - t * 1.4;
+      const a2 = p2 * Math.PI * 2 * turns - t * 1.4;
+
+      const zMid = Math.sin((a1 + a2) * 0.5);
+      const isFrontArc = zMid <= 0;
+      if ((pass === 0 && isFrontArc) || (pass === 1 && !isFrontArc)) continue;
+
+      const r1 = (1 - p1) * maxR * 1.06;
+      const r2 = (1 - p2) * maxR * 1.06;
+
+      const y1 = baseY - p1 * treeH;
+      const y2 = baseY - p2 * treeH;
+
+      const x1 = cx + Math.cos(a1) * r1;
+      const x2 = cx + Math.cos(a2) * r2;
+
+      ctx.beginPath();
+      ctx.moveTo(x1, y1 + Math.sin(a1) * r1 * 0.14);
+      ctx.lineTo(x2, y2 + Math.sin(a2) * r2 * 0.14);
+      ctx.strokeStyle = isFrontArc
+        ? 'rgba(255, 232, 145, 0.85)'
+        : 'rgba(255, 200, 90, 0.22)';
+      ctx.lineWidth = isFrontArc ? (2.2 + (1 - p2) * 1.4) : 1.2;
+      ctx.shadowColor = '#fbbf24';
+      ctx.shadowBlur = isFrontArc ? 14 : 4;
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+
+  // Сияющая звезда на макушке
+  drawTopStar(cx, baseY - treeH - 8, t);
+}
+
+function drawTopStar(x, y, t) {
+  const pulse = 1 + 0.12 * Math.sin(t * 4.5);
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+
+  const aura = ctx.createRadialGradient(x, y, 1, x, y, 48 * pulse);
+  aura.addColorStop(0, 'rgba(255, 255, 245, 1)');
+  aura.addColorStop(0.25, 'rgba(253, 224, 71, 0.7)');
+  aura.addColorStop(0.55, 'rgba(245, 158, 11, 0.22)');
+  aura.addColorStop(1, 'rgba(245, 158, 11, 0)');
+  ctx.fillStyle = aura;
+  ctx.beginPath();
+  ctx.arc(x, y, 48 * pulse, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Четырёхлучевая яркая звезда как на видео
+  ctx.strokeStyle = 'rgba(255, 250, 220, 0.95)';
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.moveTo(x - 28 * pulse, y);
+  ctx.lineTo(x + 28 * pulse, y);
+  ctx.moveTo(x, y - 34 * pulse);
+  ctx.lineTo(x, y + 34 * pulse);
+  ctx.stroke();
+
+  ctx.lineWidth = 1.2;
+  ctx.strokeStyle = 'rgba(255, 230, 150, 0.75)';
+  ctx.beginPath();
+  ctx.moveTo(x - 13 * pulse, y - 13 * pulse);
+  ctx.lineTo(x + 13 * pulse, y + 13 * pulse);
+  ctx.moveTo(x + 13 * pulse, y - 13 * pulse);
+  ctx.lineTo(x - 13 * pulse, y + 13 * pulse);
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+// Главный цикл
+let lastFw = 0;
+function loop(now) {
+  const t = now * 0.001;
+  camX += (targetX - camX) * 0.06;
+  camY += (targetY - camY) * 0.06;
+
+  // Глубокий чёрно-синий фон как на видео
+  const bg = ctx.createRadialGradient(W * 0.5, H * 0.45, 10, W * 0.5, H * 0.5, Math.max(W, H) * 0.8);
+  bg.addColorStop(0, '#0a0f22');
+  bg.addColorStop(0.55, '#04060f');
+  bg.addColorStop(1, '#010205');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // 1. Звёзды
+  for (let i = 0; i < stars.length; i++) {
+    const s = stars[i];
+    const a = 0.2 + 0.65 * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase));
+    ctx.fillStyle = `rgba(255, 250, 240, ${a})`;
+    ctx.beginPath();
+    ctx.arc(s.x * W + camX * 5, s.y * H + camY * 3, s.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // 2. Салют сзади ёлки
+  if (now - lastFw > 1350) {
+    spawnFirework(W * (0.16 + Math.random() * 0.68), H * (0.12 + Math.random() * 0.28), false);
+    lastFw = now;
+  }
+
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+
+  for (let i = rockets.length - 1; i >= 0; i--) {
+    const r = rockets[i];
+    r.trail.push({ x: r.x, y: r.y });
+    if (r.trail.length > 8) r.trail.shift();
+
+    r.y += r.vy;
+    r.x += (r.tx - r.x) * 0.04;
+
+    for (let j = 0; j < r.trail.length; j++) {
+      const pt = r.trail[j];
+      ctx.fillStyle = `rgba(255, 225, 155, ${(j / r.trail.length) * 0.5})`;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, 1.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    if (r.y <= r.ty) {
+      explode(r.x, r.y, r.pal);
+      rockets.splice(i, 1);
+    }
+  }
+
+  for (let i = sparks.length - 1; i >= 0; i--) {
+    const sp = sparks[i];
+    sp.history.push({ x: sp.x, y: sp.y });
+    if (sp.history.length > 6) sp.history.shift();
+
+    sp.x += sp.vx;
+    sp.y += sp.vy;
+    sp.vy += 0.042;
+    sp.vx *= 0.975;
+    sp.vy *= 0.975;
+    sp.alpha -= sp.decay;
+
+    if (sp.alpha <= 0) {
+      sparks.splice(i, 1);
+      continue;
+    }
+
+    if (sp.history.length > 1) {
+      ctx.beginPath();
+      ctx.moveTo(sp.history[0].x, sp.history[0].y);
+      for (let j = 1; j < sp.history.length; j++) {
+        ctx.lineTo(sp.history[j].x, sp.history[j].y);
+      }
+      ctx.strokeStyle = sp.color;
+      ctx.globalAlpha = sp.alpha * 0.5;
+      ctx.lineWidth = sp.size * 0.75;
+      ctx.stroke();
+    }
+
+    ctx.globalAlpha = sp.alpha;
+    ctx.fillStyle = sp.color;
+    ctx.beginPath();
+    ctx.arc(sp.x, sp.y, sp.size, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  ctx.restore();
+
+  // 3. 3D-ёлка из слов «Люблю тебя» на разных языках + спираль
+  const cx = W * 0.5 + camX * 16;
+  const baseY = H * 0.75 + camY * 9;
+  const treeH = Math.min(W * 0.84, H * 0.58);
+  const maxR = treeH * 0.39;
+  drawTextTree(t, cx, baseY, treeH, maxR);
+
+  // 4. Лёгкий снег
+  for (let i = 0; i < snow.length; i++) {
+    const s = snow[i];
+    s.y += s.vy;
+    s.x += Math.sin(t + s.drift) * 0.3;
+    if (s.y > H + 6) { s.y = -6; s.x = Math.random() * W; }
+    ctx.fillStyle = `rgba(255, 255, 255, ${s.alpha})`;
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
